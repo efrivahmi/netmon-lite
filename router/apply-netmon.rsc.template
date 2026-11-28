@@ -1,0 +1,22 @@
+# AGENT-NETMON-20261124 — kirim Traffic Flow + syslog ke server NetMon, user API read-only, pengaman CPU.
+# Placeholder diisi saat penerapan: __SERVER_IP__ __NETMON_PASSWORD__ __IFACES__ __SRC_IP__
+# Tidak mengubah QoS, routing, NAT, HotSpot, DHCP, blokir. Hanya interface di __IFACES__ yang direkam (subnet klien).
+:if ([:len [/user group find name=netmon-ro]] + [:len [/system script find name~"AGENT-NETMON"]] + [:len [/ip firewall mangle find comment~"AGENT-NETMON"]] + [:len [/system logging action find name=netmon]] > 0) do={:error "AGENT-NETMON sudah (sebagian) terpasang - jalankan rollback dulu"}
+/user group add name=netmon-ro policy=read,api,!local,!telnet,!ssh,!ftp,!reboot,!write,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!dude comment="AGENT-NETMON-20261124"
+/user add name=netmon group=netmon-ro password="__NETMON_PASSWORD__" address=__SERVER_IP__/32 comment="AGENT-NETMON-20261124 read-only"
+/ip service set [find name=api] disabled=no address=__SERVER_IP__/32
+/system logging action add name=netmon target=remote remote=__SERVER_IP__ remote-port=5514 src-address=__SRC_IP__ bsd-syslog=yes syslog-facility=local5
+/system logging add topics=hotspot,info,debug prefix="->" action=netmon
+/system logging add topics=dhcp,info action=netmon
+/system logging add topics=firewall action=netmon
+/ip firewall mangle add chain=prerouting action=log log-prefix="AGENT-PELANGGAR" connection-state=new dst-address-list=AGENT-BLOK-PAGE dst-limit=2/1m,5,src-address/10m comment="AGENT-NETMON-20261124 catat percobaan situs terlarang" place-before=0
+/ip firewall mangle add chain=prerouting action=log log-prefix="AGENT-PELANGGAR-VPN" connection-state=new dst-address-list=AGENT-BLOK-VPN dst-limit=2/1m,5,src-address/10m comment="AGENT-NETMON-20261124 catat percobaan VPN" place-before=1
+/ip traffic-flow target add dst-address=__SERVER_IP__ port=2055 version=9 src-address=__SRC_IP__
+/ip traffic-flow set enabled=yes interfaces=__IFACES__ active-flow-timeout=2m inactive-flow-timeout=15s
+# Pengaman CPU: bila cpu-load total >= 98% selama 3 menit berturut-turut, traffic-flow dimatikan otomatis.
+# (cpu0 memang sudah 97-100% karena IRQ; total normal 88-95%, jadi yang dipantau total.)
+/system script add name=AGENT-NETMON-CPU-GUARD policy=read,write,test comment="AGENT-NETMON-20261124" source=":global netmonHigh; :if ([:typeof \$netmonHigh] = \"nothing\") do={:set netmonHigh 0}; :if ([/system resource get cpu-load] >= 98) do={:set netmonHigh (\$netmonHigh + 1)} else={:set netmonHigh 0}; :if (\$netmonHigh >= 3 && [/ip traffic-flow get enabled]) do={/ip traffic-flow set enabled=no; :log warning \"AGENT-NETMON CPU guard: traffic-flow dimatikan (cpu tinggi 3 menit)\"; :set netmonHigh 0}"
+/system scheduler add name=AGENT-NETMON-CPU-GUARD interval=1m on-event=AGENT-NETMON-CPU-GUARD policy=read,write,test comment="AGENT-NETMON-20261124"
+# Pelucut otomatis tahap uji: traffic-flow mati sendiri __DISARM__ setelah diterapkan, kecuali scheduler ini dihapus
+# setelah CPU cpu0/total dan drop antrean HotSpot dibandingkan dengan baseline (konfirmasi).
+/system scheduler add name=AGENT-NETMON-DISARM interval=__DISARM__ on-event="/ip traffic-flow set enabled=no; :log warning \"AGENT-NETMON: traffic-flow dimatikan pelucut otomatis (belum dikonfirmasi)\"; /system scheduler remove [find name=AGENT-NETMON-DISARM]" policy=read,write,test comment="AGENT-NETMON-20261124 hapus untuk konfirmasi"

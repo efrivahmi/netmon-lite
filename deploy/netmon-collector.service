@@ -1,0 +1,24 @@
+[Unit]
+Description=NetMon collector (Traffic Flow + syslog + polling MikroTik)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=netmon
+Group=netmon
+ExecStart=/opt/netmon/venv/bin/python -m netmon.collector -c /etc/netmon/netmon.conf
+WorkingDirectory=/opt/netmon/app
+Restart=always
+RestartSec=5
+Nice=10
+CPUQuota=50%
+MemoryMax=400M
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/netmon
+
+[Install]
+WantedBy=multi-user.target

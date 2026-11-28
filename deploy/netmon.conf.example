@@ -1,0 +1,59 @@
+# /etc/netmon/netmon.conf — konfigurasi NetMon (izin file 640, pemilik root:netmon)
+# Semua alamat di bawah hanya CONTOH. Ganti sesuai jaringan Anda. Lihat docs/INSTALL.md bagian 4.
+
+[general]
+db_path = /var/lib/netmon/netmon.db
+# berapa hari data disimpan (7 hari ± 0,5–1 GB untuk 300 pengguna)
+retention_days = 7
+# ukuran ringkasan trafik (detik). 300 = per 5 menit; 900 = lebih hemat disk
+bucket_seconds = 300
+# subnet klien yang dicatat & boleh dikenai sanksi (mis. HotSpot + jaringan staf). Pisahkan koma.
+client_networks = 10.10.40.0/22,10.10.30.0/24
+# IP yang TIDAK PERNAH dikenai sanksi walau ada di client_networks (mis. komputer admin). Boleh kosong.
+exempt_ips =
+timezone_label = WIB
+
+[collector]
+flow_listen = 0.0.0.0:2055
+syslog_listen = 0.0.0.0:5514
+# hanya terima NetFlow/syslog dari IP ini (IP sumber paket router ke server)
+allowed_exporters = 10.10.99.1
+flush_seconds = 60
+
+[router]
+# API RouterOS (user khusus baca, lihat router/apply-netmon.rsc.template)
+host = 10.10.99.1
+port = 8728
+user = netmon
+password = GANTI_DENGAN_PASSWORD_USER_NETMON
+poll_active_seconds = 60
+poll_leases_seconds = 300
+poll_dns_seconds = 900
+poll_users_seconds = 21600
+poll_metrics_seconds = 60
+poll_config_seconds = 1800
+# interface ISP yang digambar di grafik "Trafik ISP" (urutan = urutan branding.isp_labels).
+# Nama PPPoE yang berakhiran spasi tetap ditulis apa adanya.
+isp_interfaces = ether1,pppoe-out1
+# interface HotSpot (grafik trafik HotSpot); kosongkan bila tidak memakai HotSpot
+hotspot_interface = vlan40-hotspot
+
+[web]
+listen = 0.0.0.0:8088
+# hanya jaringan ini yang boleh membuka dashboard admin (LAN admin, Tailscale 100.64.0.0/10)
+allowed_networks = 127.0.0.0/8,10.10.10.0/24,100.64.0.0/10
+session_hours = 8
+
+[portal]
+# halaman peringatan/Hayo untuk perangkat pengguna + /feed untuk router
+listen = 0.0.0.0:8090
+# hanya IP ini yang boleh mengambil /feed (IP router)
+router_ips = 10.10.99.1
+
+[branding]
+site_name = NetMon
+org_name = Kampus Anda
+team_name = Tim IT
+# label untuk tiap interface di router.isp_interfaces
+isp_labels = ISP 1,ISP 2
+hayo_message = Kami lihat kok

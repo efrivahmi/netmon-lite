@@ -1,0 +1,24 @@
+[Unit]
+Description=NetMon portal (halaman peringatan pengguna + feed router)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=netmon
+Group=netmon
+ExecStart=/opt/netmon/venv/bin/python -m netmon.portal -c /etc/netmon/netmon.conf
+WorkingDirectory=/opt/netmon/app
+Restart=always
+RestartSec=5
+Nice=10
+CPUQuota=25%
+MemoryMax=120M
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/netmon
+
+[Install]
+WantedBy=multi-user.target

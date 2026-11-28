@@ -1,0 +1,14 @@
+# data & rahasia (tidak pernah masuk git)
+var/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+/etc/
+netmon.conf
+keyaccess.txt
+*token*.txt
+*password*.txt
+.env
+__pycache__/
+*.pyc

@@ -1,0 +1,14 @@
+// Contoh kebijakan akses Tailscale (tempel di https://login.tailscale.com/admin/acls, ganti email & IP).
+// Hanya akun admin yang boleh:
+//  - Winbox (8291) & SSH (22) ke router lewat subnet router (server NetMon mengiklankan IP router saja)
+//  - SSH (22) & dashboard NetMon (8088) ke server NetMon (beri tag:netmon: Machines -> server -> Edit ACL tags)
+// Server lain TIDAK bisa dijangkau karena tidak ada di daftar dst dan tidak diiklankan.
+{
+  "groups":    {"group:admin": ["admin@example.com"]},
+  "tagOwners": {"tag:netmon": ["group:admin"]},
+  "hosts":     {"router": "10.10.99.1/32"},
+  "acls": [
+    {"action": "accept", "src": ["group:admin"], "dst": ["router:8291,22", "tag:netmon:22,8088"]}
+  ],
+  "autoApprovers": {"routes": {"10.10.99.1/32": ["tag:netmon"]}}
+}

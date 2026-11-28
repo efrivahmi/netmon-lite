@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetMon Kampus</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32.png"><link rel="icon" sizes="192x192" href="/static/icon-192.png"><link rel="apple-touch-icon" href="/static/apple-touch-icon.png"><meta name="theme-color" content="#0c1018"><meta name="description" content="NetMon: pemantauan jaringan MikroTik, sesi HotSpot, aplikasi, dan pelanggaran dalam satu layar."><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<div id="login" class="login hidden">
+  <canvas id="net3d" aria-hidden="true"></canvas>
+  <div class="login-top">
+    <div class="login-brand"><span class="logo">NM</span><div><b class="b-site">NetMon</b><small class="b-org">Kampus Anda</small></div></div>
+    <button id="themeLogin" class="icon-btn" type="button" title="Mode terang/gelap" data-ic="moon"></button>
+  </div>
+  <div class="flow" id="flow" aria-live="polite">
+    <div class="flow-head">Alur data: Internet → pengguna<span class="flow-steps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="flow-cap"><span class="flow-n">✓</span><div><b>Seluruh jaringan kampus</b><small>Ratusan perangkat terhubung lewat jalur yang sama.</small></div></div>
+    <div class="login-legend"><span><i class="ln" style="background:var(--c2)"></i>Uplink</span><span><i class="ln" style="background:var(--acc)"></i>Kabel LAN</span><span><i class="ln dash" style="color:var(--c3)"></i>Wi-Fi</span><span><i style="background:var(--c3)"></i>Paket data</span></div>
+  </div>
+  <div class="login-side">
+  <section class="login-hero">
+    <h2>Satu jaringan,<br> <span class="hero-rot" aria-label="terpantau jelas."><b>terpantau jelas.</b><b>terlacak cepat.</b><b>terlindungi.</b></span></h2>
+    <p>Semua perangkat di HotSpot, jaringan kantor, dan server terlihat dalam satu layar: siapa terhubung, aplikasi apa yang dipakai, dan percobaan situs terlarang atau VPN. Hanya metadata, isi pesan tidak pernah dibaca.</p>
+  </section>
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="card-head"><span class="logo card-logo">NM</span><div><h1>Selamat datang</h1><p class="muted">Masuk untuk mengelola jaringan kampus. Khusus admin.</p></div></div>
+    <label>Username<input name="username" autocomplete="username" required autofocus></label>
+    <label>Password<span class="pw"><input id="pwIn" name="password" type="password" autocomplete="current-password" required><button type="button" id="pwToggle">Tampilkan</button></span></label>
+    <button type="submit" class="lg" id="loginBtn">Masuk</button>
+    <p id="loginErr" class="err" role="alert"></p>
+    <p class="login-foot">Koneksi terpantau · setiap login dicatat di menu Audit</p>
+  </form>
+  </div>
+</div>
+<div id="app" class="shell hidden">
+  <aside class="side" id="side">
+    <div class="brand"><span class="logo">NM</span><div><b class="b-site">NetMon</b><small class="b-org">Kampus Anda</small></div></div>
+    <nav id="nav"></nav>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <button id="menu" class="icon-btn only-m" title="Menu" data-ic="menu"></button>
+      <div class="ttl"><h1 id="ptitle">Dashboard</h1><p id="psub" class="muted"></p></div>
+      <div class="right"><span id="modeBadge" class="badge hidden"></span>
+        <button id="theme" class="icon-btn" title="Mode terang/gelap" data-ic="moon"></button>
+        <div class="prof" id="prof">
+          <button id="profBtn" class="prof-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Akun"><span class="avatar" id="avatar"></span><span class="who-me"><b id="me"></b><small>admin</small></span><svg class="i caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="prof-menu hidden" id="profMenu" role="menu">
+            <div class="prof-head"><span class="avatar" id="avatar2"></span><div><b id="me2"></b><small>admin</small></div></div>
+            <button id="logout" class="prof-item" role="menuitem" type="button"><span data-ic="logout"></span>Keluar</button>
+          </div>
+        </div></div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+<script type="module" src="/static/login3d.js"></script>
+</body></html>

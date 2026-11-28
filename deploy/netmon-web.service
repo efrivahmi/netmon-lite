@@ -1,0 +1,24 @@
+[Unit]
+Description=NetMon web dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=netmon
+Group=netmon
+ExecStart=/opt/netmon/venv/bin/python -m netmon.web -c /etc/netmon/netmon.conf
+WorkingDirectory=/opt/netmon/app
+Restart=always
+RestartSec=5
+Nice=10
+CPUQuota=30%
+MemoryMax=200M
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/netmon
+
+[Install]
+WantedBy=multi-user.target
