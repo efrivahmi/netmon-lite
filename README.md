@@ -32,6 +32,7 @@ sekolah, kantor, atau kos. NetMon mencatat **metadata** (siapa terhubung, IP, MA
 |---|---|
 | Coba di laptop dengan data contoh (5 menit) | [docs/INSTALL.md § Coba lokal](docs/INSTALL.md#0-coba-lokal-dengan-data-contoh) |
 | Pasang di server + hubungkan router | [docs/INSTALL.md](docs/INSTALL.md) |
+| Cara router, server, dan Tailscale saling terhubung (OS, port, SSH router, firewall) | [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md) |
 | Penjelasan tiap halaman | [docs/HALAMAN.md](docs/HALAMAN.md) |
 | Akses dari mana saja (Tailscale) | [docs/INSTALL.md § 8](docs/INSTALL.md#8-akses-dari-mana-saja-tailscale-opsional) |
 | Masalah umum | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |

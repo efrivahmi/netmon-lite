@@ -11,6 +11,8 @@ Panduan ini untuk jaringan dengan router **MikroTik RouterOS 6.49 atau lebih bar
 | `10.10.30.0/24` | subnet klien lain (mis. staf/ruang rapat) |
 | `10.10.10.0/24` | jaringan admin yang boleh membuka dashboard |
 
+Gambaran keseluruhan (OS, alamat, port, arah data, SSH router, Tailscale) ada di [ARSITEKTUR.md](ARSITEKTUR.md) — baca dulu.
+
 Urutan: **0** coba lokal → **1** siapkan server → **2** pasang NetMon → **3** buat admin → **4** isi konfigurasi →
 **5** router tahap 1 (kirim data) → **6** periksa → **7** router tahap 2 (sanksi, opsional) → **8** Tailscale (opsional) → **9** Telegram (opsional).
 
